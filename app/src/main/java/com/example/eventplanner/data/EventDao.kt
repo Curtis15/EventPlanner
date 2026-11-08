@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface EventDao {
     @Insert
-    suspend fun insert(event: EventEntity)
+    suspend fun insert(event: Event)
 
-    @Query("SELECT * FROM events ORDER BY date DESC")
-    fun getAll(): Flow<List<EventEntity>>
+    @Query("SELECT * FROM events ORDER BY time DESC")
+    fun getAll(): Flow<List<Event>>
 }
