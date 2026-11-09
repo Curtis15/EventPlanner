@@ -7,14 +7,12 @@ import java.time.ZoneId
 
 class Converters {
     @TypeConverter
-    fun fromLocalDateTime(dateTime: LocalDateTime) : Long? {
-        return dateTime.atZone(ZoneId.systemDefault()).toInstant()?.toEpochMilli()
+    fun fromLocalDateTime(dateTime: LocalDateTime) : Long {
+        return dateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
     }
 
     @TypeConverter
     fun toLocalDateTime(epochMillis: Long) : LocalDateTime {
-        return epochMillis.let {
-            LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault())
-        }
+            return LocalDateTime.ofInstant(Instant.ofEpochMilli(epochMillis), ZoneId.systemDefault())
     }
 }
