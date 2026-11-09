@@ -31,6 +31,12 @@ class ReminderScheduler(private val context:Context){
                     reminderTimeInMillis,
                     pendingIntent)
 
+            } else {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    reminderTimeInMillis,
+                    pendingIntent
+                )
             }
         }else{
             alarmManager.setExactAndAllowWhileIdle(
@@ -38,5 +44,19 @@ class ReminderScheduler(private val context:Context){
                 reminderTimeInMillis,
                 pendingIntent)
         }
+    }
+
+    fun cancelReminder(eventID: Int) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as
+                AlarmManager
+        val intent = Intent(context, ReminderReceiver::class.java)
+
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            eventID,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+        alarmManager.cancel(pendingIntent)
     }
 }
