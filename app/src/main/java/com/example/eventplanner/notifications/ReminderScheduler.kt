@@ -9,12 +9,15 @@ import android.content.Intent
 
 class ReminderScheduler(private val context:Context){
 
-    fun scheduleReminder(eventId: Int, eventTitle: String, reminderTimeInMillis: Long){
+    fun scheduleReminder(eventId: Int, eventTitle: String, reminderTimeInMillis: Long,
+                        repeat: String, reminderTimeString: String){
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as
                 AlarmManager
         val intent = Intent(context, ReminderReceiver::class.java).apply{
             putExtra("EVENT_TITLE", eventTitle)
             putExtra("EVENT_ID", eventId)
+            putExtra("EVENT_REPEAT", repeat)
+            putExtra("REMINDER_TIME", reminderTimeString)
 
         }
         val pendingIntent = PendingIntent.getBroadcast(

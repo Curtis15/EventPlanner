@@ -24,7 +24,9 @@ class EventRepository(private val eventDao: EventDao, private val scheduler: Rem
         scheduler.scheduleReminder(
             eventID,
             event.name,
-            converters.fromLocalDateTime(event.reminderTime)
+            converters.fromLocalDateTime(event.reminderTime),
+            event.repeat.name,
+            event.reminderTime.toString()
         )
     }
 
