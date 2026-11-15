@@ -231,7 +231,6 @@ fun RepeatDropDown(
     label: String,
     selected: Repeat,
     onSelected: (Repeat) -> Unit,
-    modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
 
