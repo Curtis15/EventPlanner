@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -49,7 +50,8 @@ fun EventListScreen(
     onAddEvent: () -> Unit,
     onEditEvent: (Long) -> Unit,
 ) {
-    val events by viewModel.allEvents.collectAsState(initial = emptyList())
+    val upcoming by viewModel.upcomingEvents.collectAsState(initial = emptyList())
+    val past by viewModel.pastEvents.collectAsState(initial = emptyList())
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -65,13 +67,26 @@ fun EventListScreen(
             contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(events, key = { it.id }) { event ->
+            item { Text("Upcoming Events", style = MaterialTheme.typography.titleMedium)}
+
+            items(upcoming, key = { it.id }) { event ->
                 EventCard(
                     event = event,
                     onClick = { onEditEvent(event.id) },
                     onDelete = { viewModel.deleteEvent(event) }
                 )
             }
+
+            item { Text("Passed Events", style = MaterialTheme.typography.titleMedium)}
+
+            items(past, key = { it.id }) { event ->
+                EventCard(
+                    event = event,
+                    onClick = { onEditEvent(event.id) },
+                    onDelete = { viewModel.deleteEvent(event) }
+                )
+            }
+
         }
     }
 }

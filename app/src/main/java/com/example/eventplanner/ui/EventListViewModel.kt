@@ -7,15 +7,21 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.eventplanner.data.Event
 import com.example.eventplanner.data.EventRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
 
 class EventListViewModel(
     private val repository: EventRepository
 ) : ViewModel() {
 
-    // Get events after the current time.
-    val allEvents: Flow<List<Event>> =
-        repository.getUpcoming(System.currentTimeMillis())
+    val upcomingEvents : Flow<List<Event>> = repository.allEvents.map {
+        events -> events.filter { it.time.isAfter(LocalDateTime.now())}
+    }
+
+    val pastEvents : Flow<List<Event>> = repository.allEvents.map {
+        events -> events.filter { it.time.isBefore(LocalDateTime.now())}
+    }
 
     // Delete the event the user selected.
     fun deleteEvent(event: Event) {

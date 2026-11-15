@@ -10,10 +10,6 @@ class EventRepository(private val eventDao: EventDao, private val scheduler: Rem
 
     val allEvents: Flow<List<Event>> = eventDao.getAll()
 
-    fun getUpcoming(now: Long): Flow<List<Event>> {
-        return eventDao.getUpcoming(now)
-    }
-
     suspend fun getEvent(id: Long) : Event? {
         return eventDao.getByID(id)
     }
@@ -28,9 +24,7 @@ class EventRepository(private val eventDao: EventDao, private val scheduler: Rem
         scheduler.scheduleReminder(
             eventID,
             event.name,
-            converters.fromLocalDateTime(event.reminderTime),
-            event.repeat.name,
-            event.reminderTime.toString()
+            converters.fromLocalDateTime(event.reminderTime)
         )
     }
 
@@ -64,5 +58,27 @@ class EventRepository(private val eventDao: EventDao, private val scheduler: Rem
         }
     }
 
+    private fun calculateNextTime(currentTime: LocalDateTime,
+                                  repeat: Repeat): LocalDateTime?{
+        return when(repeat){
+            Repeat.Daily -> currentTime.plusDays(1)
+            Repeat.Weekly -> currentTime.plusWeeks(1)
+            Repeat.BiWeekly -> currentTime.plusWeeks(2)
+            Repeat.Monthly -> currentTime.plusMonths(1)
+            Repeat.Yearly -> currentTime.plusYears(1)
+            else -> null
+
+        }
+    }
+    suspend fun reminderCalled(eventID: Long) {
+        val event = getEvent(eventID)
+        if (event == null) { return }
+
+        val nextEvent = calculateNextTime(event.time, event.repeat) ?: return
+        val nextRemind = calculateNextTime(event.reminderTime, event.repeat) ?: return
+
+        updateEvent(event.copy(time = nextEvent, reminderTime = nextRemind))
+
+    }
 
 }
