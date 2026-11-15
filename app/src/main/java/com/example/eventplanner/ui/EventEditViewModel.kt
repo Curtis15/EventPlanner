@@ -11,12 +11,14 @@ import com.example.eventplanner.data.EventRepository
 import com.example.eventplanner.data.Repeat
 import kotlinx.coroutines.launch
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 
 data class EventFormState(
     val name: String = "",
     val time: LocalDateTime = LocalDateTime.now().plusDays(1),
-    val reminderMinutes: Int = 15,
+    val reminderTime: LocalDateTime = time.minusMinutes(15),
     val repeat: Repeat = Repeat.None
 )
 
@@ -29,19 +31,43 @@ class EventEditViewModel(
     var errorMessage by mutableStateOf("")
         private set
 
+    var isSaving by mutableStateOf(false)
+        private set
+
+    var saveSuccessful by mutableStateOf(false)
+        private set
+
     private var editingEventId: Long? = null
 
     fun onNameChange(newName: String) {
         formState = formState.copy(name = newName)
     }
 
-    fun onTimeChange(newTime: LocalDateTime) {
-        formState = formState.copy(time = newTime)
+    fun onEventDateChange(date: LocalDate) {
+        setEventTime(LocalDateTime.of(date, formState.time.toLocalTime()))
     }
 
-    fun onReminderChange(minutes: Int) {
+    fun onEventTimeChange(time: LocalTime) {
+        setEventTime(LocalDateTime.of(formState.time.toLocalDate(), time))
+    }
+
+    private fun setEventTime(newTime: LocalDateTime) {
+        val gap = Duration.between(formState.reminderTime, formState.time)
         formState = formState.copy(
-            reminderMinutes = minutes
+            time = newTime,
+            reminderTime = newTime.minus(gap)
+        )
+    }
+
+    fun onReminderDateChange(date: LocalDate) {
+        formState = formState.copy(
+            reminderTime = LocalDateTime.of(date, formState.reminderTime.toLocalTime())
+        )
+    }
+
+    fun onReminderTimeChange(time: LocalTime) {
+        formState = formState.copy(
+            reminderTime = LocalDateTime.of(formState.reminderTime.toLocalDate(), time)
         )
     }
 
@@ -53,80 +79,19 @@ class EventEditViewModel(
 
     fun loadEvent(event: Event) {
         editingEventId = event.id
-
-        val minutes = Duration.between(
-            event.reminderTime,
-            event.time
-        ).toMinutes().toInt()
-
         formState = EventFormState(
             name = event.name,
             time = event.time,
-            reminderMinutes = minutes,
+            reminderTime = event.reminderTime,
             repeat = event.repeat
         )
         errorMessage = ""
     }
 
-    fun validateEvent(): Boolean {
-        errorMessage = ""
-
-        if (formState.name.isBlank()){
-            errorMessage = "Please enter an event name"
-            return false
-        }
-
-        if (!formState.time.isAfter(LocalDateTime.now())) {
-            errorMessage = "Event data and time must be in the future"
-            return false
-        }
-        if (formState.reminderMinutes < 0) {
-            errorMessage = "Reminder time cannot be negative"
-            return false
-        }
-        return true
-    }
-
-    private fun createEvent(): Event {
-        val reminderTime = formState.time.minusMinutes(
-            formState.reminderMinutes.toLong()
-        )
-
-        return Event(
-            id = editingEventId ?: 0L,
-            name = formState.name.trim(),
-            time = formState.time,
-            reminderTime = reminderTime,
-            repeat = formState.repeat
-        )
-    }
-
-    fun saveEvent() {
-        if (!validateEvent()) {
-            return
-        }
-
-        val event = createEvent()
-
-        viewModelScope.launch {
-            try{
-                if (editingEventId == null) {
-                    val newId = repository.addEvent(event)
-                    editingEventId = newId
-                } else {
-                    repository.updateEvent(event)
-                }
-            } catch (e: Exception) {
-                errorMessage = "Could not save event"
-            }
-        }
-    }
-
     fun loadEventById(id: Long) {
         viewModelScope.launch {
-            try{
+            try {
                 val event = repository.getEvent(id)
-
                 if (event != null) {
                     loadEvent(event)
                 } else {
@@ -138,6 +103,56 @@ class EventEditViewModel(
         }
     }
 
+    fun validateEvent(): Boolean {
+        errorMessage = ""
+
+        if (formState.name.isBlank()) {
+            errorMessage = "Please enter an event name"
+            return false
+        }
+        if (!formState.time.isAfter(LocalDateTime.now())) {
+            errorMessage = "Event date and time must be in the future"
+            return false
+        }
+        if (formState.reminderTime.isAfter(formState.time)) {
+            errorMessage = "Reminder must be before the event"
+            return false
+        }
+        return true
+    }
+
+    private fun createEvent(): Event {
+        return Event(
+            id = editingEventId ?: 0L,
+            name = formState.name.trim(),
+            time = formState.time,
+            reminderTime = formState.reminderTime,
+            repeat = formState.repeat
+        )
+    }
+
+    fun saveEvent() {
+        if (isSaving || !validateEvent()) return
+
+        val event = createEvent()
+        isSaving = true
+
+        viewModelScope.launch {
+            try{
+                if (editingEventId == null) {
+                    val newId = repository.addEvent(event)
+                    editingEventId = newId
+                } else {
+                    repository.updateEvent(event)
+                }
+                saveSuccessful = true
+            } catch (e: Exception) {
+                errorMessage = "Could not save event"
+            } finally {
+                isSaving = false
+            }
+        }
+    }
 }
 
 class EventEditViewModelFactory(

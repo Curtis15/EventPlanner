@@ -10,6 +10,10 @@ class EventRepository(private val eventDao: EventDao, private val scheduler: Rem
 
     val allEvents: Flow<List<Event>> = eventDao.getAll()
 
+    fun getUpcoming(now: Long): Flow<List<Event>> {
+        return eventDao.getUpcoming(now)
+    }
+
     suspend fun getEvent(id: Long) : Event? {
         return eventDao.getByID(id)
     }

@@ -27,4 +27,7 @@ interface EventDao {
     @Query("SELECT * FROM events ORDER BY time ASC")
     suspend fun getAllOnce(): List<Event>
 
+    @Query("SELECT * FROM events WHERE time > :now ORDER BY time ASC")
+    fun getUpcoming(now: Long): Flow<List<Event>>
+
 }
