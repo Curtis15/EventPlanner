@@ -60,9 +60,15 @@ class EventEditViewModel(
     }
 
     fun onReminderDateChange(date: LocalDate) {
-        formState = formState.copy(
-            reminderTime = LocalDateTime.of(date, formState.reminderTime.toLocalTime())
-        )
+        if (LocalDateTime.now() > formState.reminderTime) {
+            formState = formState.copy(
+                reminderTime = LocalDateTime.now().plusMinutes(15)
+            )
+        } else {
+            formState = formState.copy(
+                reminderTime = LocalDateTime.of(date, formState.reminderTime.toLocalTime())
+            )
+        }
     }
 
     fun onReminderTimeChange(time: LocalTime) {
