@@ -51,6 +51,7 @@ import java.time.format.DateTimeFormatter
 
 private val dateFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy")
 private val timeFormatter = DateTimeFormatter.ofPattern("h:mm a")
+
 private fun LocalDate.toPickerMillis(): Long =
     atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 private fun Long.toLocalDate(): LocalDate =

@@ -33,6 +33,7 @@ fun AddEditEventRoute(
     repository: EventRepository,
     eventId: Long?,
     onDone: () -> Unit,
+    onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     /**
@@ -54,6 +55,7 @@ fun AddEditEventRoute(
     AddEditEventScreen(
         viewModel = viewModel,
         onDone = onDone,
+        onCancel = onCancel,
         modifier = modifier
     )
 }
@@ -62,9 +64,15 @@ fun AddEditEventRoute(
 fun AddEditEventScreen(
     viewModel: EventEditViewModel,
     onDone: () -> Unit,
+    onCancel: () -> Unit,
     modifier: Modifier
 ) {
     val form = viewModel.formState
+
+    LaunchedEffect(viewModel.saveSuccessful) {
+        if (viewModel.saveSuccessful) onDone()
+    }
+
     Surface(
         modifier = modifier.fillMaxWidth().padding(8.dp),
         shape = RectangleShape,
@@ -124,6 +132,16 @@ fun AddEditEventScreen(
                     .padding(16.dp)
             ) {
                 Text(if (viewModel.isSaving) "Saving..." else "Save")
+            }
+
+            Button(
+                onClick = onCancel,
+                enabled = !viewModel.isSaving,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Text(if (viewModel.isSaving) "Can't Cancel Right Now" else "Cancel")
             }
         }
     }

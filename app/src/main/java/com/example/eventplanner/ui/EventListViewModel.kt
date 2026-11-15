@@ -26,7 +26,7 @@ class EventListViewModel(
 }
 
 // Create the ViewModel with its repository.
-fun eventListViewModelFactory(repository: EventRepository) =
+fun EventListViewModelFactory(repository: EventRepository) =
     viewModelFactory {
         initializer {
             EventListViewModel(repository = repository)
