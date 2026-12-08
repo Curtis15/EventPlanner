@@ -1,11 +1,15 @@
 package com.example.eventplanner.data
 
+import com.example.eventplanner.notifications.GeofenceScheduler
 import com.example.eventplanner.notifications.ReminderScheduler
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDateTime
 
 
-class EventRepository(private val eventDao: EventDao, private val scheduler: ReminderScheduler) {
+class EventRepository(private val eventDao: EventDao,
+                      private val scheduler: ReminderScheduler,
+                      private val geofenceScheduler: GeofenceScheduler
+) {
     private val converters = Converters()
 
     val allEvents: Flow<List<Event>> = eventDao.getAll()

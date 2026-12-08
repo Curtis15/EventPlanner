@@ -11,5 +11,8 @@ data class Event(
     var name: String,
     var time: LocalDateTime,
     var reminderTime: LocalDateTime,
-    var repeat: Repeat
+    var repeat: Repeat,
+    var placeName: String? = null,
+    var latitude: Double? = null,
+    var longitude: Double? = null
 )

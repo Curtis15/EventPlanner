@@ -5,10 +5,19 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
+val MIGRATION = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE events ADD COLUMN placeName TEXT")
+        db.execSQL("ALTER TABLE events ADD COLUMN latitude REAL")
+        db.execSQL("ALTER TABLE events ADD COLUMN longitude REAL")
+    }
+}
 @Database(
     entities = [Event::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 
@@ -29,7 +38,9 @@ abstract class EventDatabase : RoomDatabase() {
                         context.applicationContext,
                         EventDatabase::class.java,
                         "event_database"
-                    ).build()
+                    )
+                        .addMigrations(MIGRATION)
+                        .build()
 
                 INSTANCE = tempInstance
 
