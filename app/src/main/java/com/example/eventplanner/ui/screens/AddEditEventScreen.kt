@@ -1,5 +1,6 @@
 package com.example.eventplanner.ui.screens
 
+import android.location.Geocoder
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.eventplanner.data.EventRepository
@@ -20,6 +22,7 @@ import com.example.eventplanner.ui.EventEditViewModelFactory
 import com.example.eventplanner.ui.components.DatePickerDocked
 import com.example.eventplanner.ui.components.DialPickerBox
 import com.example.eventplanner.ui.components.NameBox
+import com.example.eventplanner.ui.components.Place
 import com.example.eventplanner.ui.components.RepeatDropDown
 
 //import com.example.eventplanner.ui.components.ReminderDropDown
@@ -40,8 +43,9 @@ fun AddEditEventRoute(
      * Implemented before the push was approved for the viewModel, so
      * there may be bugs, hopefully
      */
+    val context = LocalContext.current
     val viewModel: EventEditViewModel = viewModel(
-        factory = EventEditViewModelFactory(repository)
+        factory = EventEditViewModelFactory(repository, Geocoder(context.applicationContext))
     )
 
     /**
@@ -115,7 +119,10 @@ fun AddEditEventScreen(
                 selected = form.repeat,
                 onSelected = viewModel::onRepeatChange
             )
-
+            Place(
+                place = form.placeName,
+                onPlaceChange = viewModel::onPlaceChange
+            )
             if (viewModel.errorMessage.isNotEmpty()) {
                 Text(
                     text = viewModel.errorMessage,

@@ -24,6 +24,7 @@ import androidx.navigation.navArgument
 import com.example.eventplanner.ui.screens.AddEditEventRoute
 import com.example.eventplanner.ui.screens.EventListRoute
 import com.example.eventplanner.ui.theme.EventPlannerTheme
+import androidx.compose.runtime.remember
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,15 +39,28 @@ class MainActivity : ComponentActivity() {
 
                 val navController = rememberNavController()
 
-                val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-                LaunchedEffect(Unit) {
-                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
-                        != PackageManager.PERMISSION_GRANTED) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                    }
+                val backgroundLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestPermission()
+                ) { }
 
+                val permissionLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestMultiplePermissions()
+                ) { result ->
+                    val fineGranted = result[Manifest.permission.ACCESS_FINE_LOCATION] == true
+                    if (fineGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        backgroundLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                    }
+                }
+
+                LaunchedEffect(Unit) {
+                    val permissions = mutableListOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    )
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    permissionLauncher.launch(permissions.toTypedArray())
                 }
 
                 NavHost(navController = navController, startDestination = "events") {

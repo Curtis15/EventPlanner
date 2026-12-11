@@ -272,3 +272,24 @@ fun RepeatDropDown(
         }
     }
 }
+@Composable
+fun Place(
+    place: String,
+    onPlaceChange: (String) -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+    ) {
+        OutlinedTextField(
+            value = place,
+            onPlaceChange,
+            label = { Text("Place Address") },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+        )
+    }
+}

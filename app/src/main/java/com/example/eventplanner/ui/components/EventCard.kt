@@ -45,6 +45,7 @@ fun EventCard(
                 if (event.repeat != Repeat.None) {
                     Text("Repeats: ${event.repeat.toString()}", style = MaterialTheme.typography.bodySmall)
                 }
+                event.placeName?.let { Text("Address: $it") }
             }
             IconButton(onDelete) {
                 Icon(imageVector = Icons.Default.Delete, contentDescription = "Delete event")
