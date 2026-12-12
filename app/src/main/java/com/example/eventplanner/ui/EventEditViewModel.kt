@@ -91,7 +91,16 @@ class EventEditViewModel(
     }
 
     fun onPlaceChange(place: String) {
-        formState = formState.copy(placeName = place)
+        formState = if (place.trim() == formState.placeName.trim()) {
+            formState.copy(placeName = place)
+        } else {
+            formState.copy(
+                placeName = place,
+                latitude = null,
+                longitude = null
+            )
+        }
+        errorMessage = ""
     }
 
     fun loadEvent(event: Event) {
@@ -106,6 +115,7 @@ class EventEditViewModel(
             longitude = event.longitude
         )
         errorMessage = ""
+        saveSuccessful = false
     }
 
     fun loadEventById(id: Long) {
@@ -141,49 +151,66 @@ class EventEditViewModel(
         return true
     }
 
-    private fun createEvent(): Event {
+    private fun createEvent(state: EventFormState = formState): Event {
         return Event(
             id = editingEventId ?: 0L,
-            name = formState.name.trim(),
-            time = formState.time,
-            reminderTime = formState.reminderTime,
-            repeat = formState.repeat,
-            placeName = formState.placeName.trim().ifBlank { null },
-            latitude = formState.latitude,
-            longitude = formState.longitude
+            name = state.name.trim(),
+            time = state.time,
+            reminderTime = state.reminderTime,
+            repeat = state.repeat,
+            placeName = state.placeName.trim().ifBlank { null },
+            latitude = state.latitude,
+            longitude = state.longitude
         )
     }
 
     fun saveEvent() {
         if (isSaving || !validateEvent()) return
 
-        val event = createEvent()
         isSaving = true
+        errorMessage = ""
+        saveSuccessful = false
+        val stateToSave = formState
 
         viewModelScope.launch {
-            try{
-                var lat: Double? = null
-                var lng: Double? = null
-                val place = formState.placeName.trim()
+            try {
+                val place = stateToSave.placeName.trim()
+                var latitude = stateToSave.latitude
+                var longitude = stateToSave.longitude
 
-                if (place.isNotEmpty()) {
-                    val match = withContext(Dispatchers.IO) {
-                        try {
+                if (place.isBlank()) {
+                    latitude = null
+                    longitude = null
+                } else if (latitude == null || longitude == null) {
+                    val match = try {
+                        withContext(Dispatchers.IO) {
                             @Suppress("DEPRECATION")
                             geocoder.getFromLocationName(place, 1)?.firstOrNull()
-                        } catch (e: Exception) {
-                            null
                         }
-                    }
-                    if (match == null) {
-                        errorMessage = "Couldn't find that place"
+                    } catch (e: Exception) {
+                        errorMessage = "Couldn't look up that location. Check your connection and try again."
                         return@launch
                     }
-                    lat = match.latitude
-                    lng = match.longitude
+
+                    if (match == null ||
+                        !match.latitude.isFinite() ||
+                        !match.longitude.isFinite() ||
+                        match.latitude !in -90.0..90.0 ||
+                        match.longitude !in -180.0..180.0
+                    ) {
+                        errorMessage = "Couldn't find that place. Try a more complete address."
+                        return@launch
+                    }
+
+                    latitude = match.latitude
+                    longitude = match.longitude
                 }
 
-                val event = createEvent().copy(latitude = lat, longitude = lng)
+                val event = createEvent(stateToSave).copy(
+                    placeName = place.ifBlank { null },
+                    latitude = latitude,
+                    longitude = longitude
+                )
 
                 if (editingEventId == null) {
                     editingEventId = repository.addEvent(event)
@@ -192,7 +219,7 @@ class EventEditViewModel(
                 }
                 saveSuccessful = true
             } catch (e: Exception) {
-                errorMessage = "Could not save event"
+                errorMessage = "Could not save event. Please try again."
             } finally {
                 isSaving = false
             }

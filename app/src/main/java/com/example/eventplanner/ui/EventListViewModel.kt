@@ -23,7 +23,6 @@ class EventListViewModel(
         events -> events.filter { it.time.isBefore(LocalDateTime.now())}
     }
 
-    // Delete the event the user selected.
     fun deleteEvent(event: Event) {
         viewModelScope.launch {
             repository.deleteEvent(event)
@@ -31,7 +30,6 @@ class EventListViewModel(
     }
 }
 
-// Create the ViewModel with its repository.
 fun EventListViewModelFactory(repository: EventRepository) =
     viewModelFactory {
         initializer {
